@@ -1,0 +1,193 @@
+# Hybrid Quantum/ML Development Environment
+
+**GitHub Issue:** #49 — Build the Hybrid Quantum/ML Development Environment
+
+## 1. Overview
+
+This module provides a reproducible development environment for Quantum Machine Learning (QML) experiments using PennyLane and PyTorch.
+
+It demonstrates:
+
+- Local quantum simulation using PennyLane's `default.qubit` backend.
+- Execution of a two-qubit Bell circuit.
+- Integration of a parameterized quantum circuit with a PyTorch model.
+- Forward propagation, gradient computation, and parameter optimization.
+
+## 2. Development Environment
+
+| Component | Configuration |
+|---|---|
+| Operating System | Windows (tested) |
+| Python | 3.13.3 |
+| Quantum Framework | PennyLane |
+| Classical ML Framework | PyTorch 2.15.0+cpu |
+| Quantum Backend | `default.qubit` |
+| Hardware | CPU (no GPU required) |
+
+Linux validation is pending.
+
+## 3. Project Structure
+
+```text
+Tellekynezix/
+├── qml/
+│   ├── bell_circuit.py
+│   ├── hybrid_model.py
+│   └── README.md
+├── requirements-qml.txt
+└── ...
+```
+
+The virtual environment is created locally and should not be committed to GitHub.
+
+## 4. Installation
+
+Run the following commands from the repository root.
+
+### Windows (PowerShell)
+
+Create and activate a virtual environment:
+
+```powershell
+python -m venv .venv-qml
+.\.venv-qml\Scripts\Activate.ps1
+```
+
+Install the dependencies:
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements-qml.txt
+```
+
+### Linux
+
+Create and activate a virtual environment:
+
+```bash
+python3 -m venv .venv-qml
+source .venv-qml/bin/activate
+```
+
+Install the dependencies:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements-qml.txt
+```
+
+### Verify Installation
+
+```bash
+python -c "import pennylane as qml; import torch; print('PennyLane:', qml.__version__); print('PyTorch:', torch.__version__)"
+```
+
+Both framework versions should be displayed without errors.
+
+## 5. Experiment 1: Bell Circuit
+
+**File:** `qml/bell_circuit.py`
+
+This experiment creates a two-qubit Bell state using a Hadamard gate and a CNOT gate.
+
+Run:
+
+```bash
+python qml/bell_circuit.py
+```
+
+Expected probabilities:
+
+```text
+[0.5 0.  0.  0.5]
+```
+
+The result corresponds to:
+
+- |00⟩: 50%
+- |01⟩: 0%
+- |10⟩: 0%
+- |11⟩: 50%
+
+**Validation:** Passed on Windows.
+
+## 6. Experiment 2: Hybrid Quantum-Classical Model
+
+**File:** `qml/hybrid_model.py`
+
+This experiment integrates a parameterized PennyLane quantum circuit with a PyTorch neural network.
+
+The model performs:
+
+1. Classical input processing through a PyTorch linear layer.
+2. Quantum computation using parameterized rotation gates.
+3. Measurement of the Pauli-Z expectation value.
+4. Loss calculation and backpropagation.
+5. Parameter optimization using stochastic gradient descent (SGD).
+
+Run:
+
+```bash
+python qml/hybrid_model.py
+```
+
+### Windows Test Results
+
+```text
+Prediction before update: 0.07447208461949117
+Loss: 0.18107400676808147
+Quantum parameter gradient: 0.019605701137155998
+Classical weight gradient: -0.5673994016203138
+Updated quantum parameter: 0.2980394298862844
+Prediction after update: 0.18879389186672574
+
+Hybrid Quantum-Classical integration successful!
+```
+
+These results demonstrate that:
+
+- PyTorch successfully executes the quantum circuit.
+- Gradients propagate through both classical and quantum components.
+- The optimizer updates the trainable quantum parameter.
+- The model prediction changes after the optimization step.
+
+**Validation:** Passed on Windows.
+
+## 7. Reproducibility
+
+To reproduce the experiments on another machine:
+
+1. Clone the repository.
+2. Check out the QML development branch.
+3. Install a compatible Python version.
+4. Create and activate a new virtual environment.
+5. Install dependencies from `requirements-qml.txt`.
+6. Run both experiment scripts.
+7. Compare the outputs with the documented results.
+
+Small floating-point differences may occur across platforms.
+
+### Validation Status
+
+| Test | Windows | Linux |
+|---|---|---|
+| Dependency installation | Passed | Pending |
+| Bell circuit execution | Passed | Pending |
+| Hybrid PyTorch integration | Passed | Pending |
+| Gradient computation | Passed | Pending |
+| Parameter optimization | Passed | Pending |
+
+## 8. Limitations and Future Work
+
+- The experiments currently use a local CPU-based quantum simulator.
+- No physical quantum hardware is required.
+- The hybrid model uses synthetic test input rather than EEG data.
+- The hybrid experiment demonstrates a single optimization step rather than full model training.
+- Integration with the Avatar EEG processing pipeline is outside the current scope.
+- Cross-platform validation on Linux remains pending.
+
+## 9. References
+
+- [PennyLane Documentation](https://docs.pennylane.ai/)
+- [PyTorch Documentation](https://docs.pytorch.org/docs/stable/index.html)
+- [IBM Quantum Documentation](https://quantum.cloud.ibm.com/docs)
