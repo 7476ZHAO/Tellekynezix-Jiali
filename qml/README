@@ -10,26 +10,25 @@ It demonstrates:
 
 - Local quantum simulation using PennyLane's `default.qubit` backend.
 - Execution of a two-qubit Bell circuit.
-- Integration of a parameterized quantum circuit with a PyTorch model.
+- Integration of a parameterized quantum circuit with PyTorch.
 - Forward propagation, gradient computation, and parameter optimization.
 
 ## 2. Development Environment
 
-| Component | Configuration |
-|---|---|
-| Operating System | Windows (tested) |
-| Python | 3.13.3 |
-| Quantum Framework | PennyLane |
-| Classical ML Framework | PyTorch 2.15.0+cpu |
-| Quantum Backend | `default.qubit` |
-| Hardware | CPU (no GPU required) |
+| Component        | Windows                          | WSL Linux     |
+| ---------------- | -------------------------------- | ------------- |
+| Operating System | Windows 11                       | Ubuntu (WSL)  |
+| Python           | 3.13.3                           | 3.12.3        |
+| PennyLane        | Installed (version not recorded) | 0.45.1        |
+| PyTorch          | 2.15.0+cpu                       | 2.15.0+cpu    |
+| Quantum Backend  | default.qubit                    | default.qubit |
 
-Linux validation is pending.
+Both environments use CPU-based quantum simulation.
 
 ## 3. Project Structure
 
 ```text
-Tellekynezix/
+Tellekynezix-Jiali/
 ├── qml/
 │   ├── bell_circuit.py
 │   ├── hybrid_model.py
@@ -53,27 +52,39 @@ python -m venv .venv-qml
 .\.venv-qml\Scripts\Activate.ps1
 ```
 
-Install the dependencies:
+Install CPU-only PyTorch:
 
 ```powershell
 python -m pip install --upgrade pip
-python -m pip install -r requirements-qml.txt
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
-### Linux
+Install PennyLane:
+
+```powershell
+python -m pip install pennylane
+```
+
+### Linux (Ubuntu / WSL)
 
 Create and activate a virtual environment:
 
 ```bash
-python3 -m venv .venv-qml
-source .venv-qml/bin/activate
+python3 -m venv ~/.venv-qml
+source ~/.venv-qml/bin/activate
 ```
 
-Install the dependencies:
+Install CPU-only PyTorch:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install -r requirements-qml.txt
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu --no-cache-dir
+```
+
+Install PennyLane:
+
+```bash
+python -m pip install pennylane --no-cache-dir
 ```
 
 ### Verify Installation
@@ -109,7 +120,7 @@ The result corresponds to:
 - |10⟩: 0%
 - |11⟩: 50%
 
-**Validation:** Passed on Windows.
+**Validation:** Passed on Windows and WSL Linux.
 
 ## 6. Experiment 2: Hybrid Quantum-Classical Model
 
@@ -131,7 +142,9 @@ Run:
 python qml/hybrid_model.py
 ```
 
-### Windows Test Results
+### Test Results (Windows and WSL Linux)
+
+Both environments produced the following results:
 
 ```text
 Prediction before update: 0.07447208461949117
@@ -147,44 +160,48 @@ Hybrid Quantum-Classical integration successful!
 These results demonstrate that:
 
 - PyTorch successfully executes the quantum circuit.
-- Gradients propagate through both classical and quantum components.
-- The optimizer updates the trainable quantum parameter.
-- The model prediction changes after the optimization step.
+- Gradients propagate through classical and quantum components.
+- The optimizer updates the trainable parameters.
+- The prediction changes after one optimization step.
 
-**Validation:** Passed on Windows.
+**Validation:** Passed on Windows and WSL Linux.
 
 ## 7. Reproducibility
 
-To reproduce the experiments on another machine:
+To reproduce the experiments:
 
 1. Clone the repository.
 2. Check out the QML development branch.
 3. Install a compatible Python version.
-4. Create and activate a new virtual environment.
-5. Install dependencies from `requirements-qml.txt`.
+4. Create and activate a Python virtual environment.
+5. Install PennyLane and CPU-only PyTorch.
 6. Run both experiment scripts.
-7. Compare the outputs with the documented results.
+7. Compare outputs with the documented results.
 
 Small floating-point differences may occur across platforms.
 
-### Validation Status
+### Cross-Platform Validation
 
-| Test | Windows | Linux |
-|---|---|---|
-| Dependency installation | Passed | Pending |
-| Bell circuit execution | Passed | Pending |
-| Hybrid PyTorch integration | Passed | Pending |
-| Gradient computation | Passed | Pending |
-| Parameter optimization | Passed | Pending |
+| Test                       | Windows | WSL Linux |
+| -------------------------- | ------- | --------- |
+| Dependency installation    | Passed  | Passed    |
+| Bell circuit execution     | Passed  | Passed    |
+| Hybrid PyTorch integration | Passed  | Passed    |
+| Gradient computation       | Passed  | Passed    |
+| Parameter optimization     | Passed  | Passed    |
+
+The two environments produced identical numerical results in the recorded experiments.
+
+Validation on a separate physical Linux computer remains pending.
 
 ## 8. Limitations and Future Work
 
 - The experiments currently use a local CPU-based quantum simulator.
 - No physical quantum hardware is required.
-- The hybrid model uses synthetic test input rather than EEG data.
-- The hybrid experiment demonstrates a single optimization step rather than full model training.
-- Integration with the Avatar EEG processing pipeline is outside the current scope.
-- Cross-platform validation on Linux remains pending.
+- The hybrid model uses synthetic inputs rather than EEG data.
+- The hybrid experiment demonstrates one optimization step, not full model training.
+- Integration with the Avatar EEG pipeline is outside the current scope.
+- Future work includes validating the environment on a separate Linux machine and developing Variational Quantum Circuits (VQCs).
 
 ## 9. References
 
