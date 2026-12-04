@@ -1,0 +1,284 @@
+# Variational Quantum Circuits for Avatar Feature Processing
+
+**GitHub Issue:** #50 — Design Variational Quantum Circuits for Avatar Feature Processing
+
+## 1. Overview
+
+This module implements Variational Quantum Circuits (VQCs) for experimental processing of Avatar-related input features.
+
+The implementation demonstrates:
+
+- Classical feature encoding using Angle Encoding.
+- Variational quantum circuit construction.
+- Execution on PennyLane's local `default.qubit` simulator.
+- Experiments with different circuit depths.
+- Comparison of different ansatz designs.
+- Unit testing of expected input and output dimensions.
+
+The current experiments use synthetic Avatar-related sample features rather than EEG data.
+
+## 2. Development Environment
+
+| Component | Configuration |
+|---|---|
+| Operating System | Ubuntu on WSL |
+| Python | 3.12.3 |
+| PennyLane | 0.45.1 |
+| PyTorch | 2.15.0+cpu |
+| Quantum Backend | `default.qubit` |
+| Testing Framework | pytest 9.2.0 |
+| Hardware | CPU |
+
+The experiments run entirely on a local CPU-based quantum simulator.
+
+## 3. Project Structure
+
+```text
+Tellekynezix-Jiali/
+├── qml/
+│   ├── vqc.py
+│   ├── test_vqc.py
+│   ├── ansatz_comparison.py
+│   └── README.md
+└── ...
+```
+
+## 4. Input Encoding Strategy
+
+This implementation uses **Angle Encoding** to map classical input features into a quantum circuit.
+
+The sample feature vector is:
+
+```text
+[x, y, z, velocity] = [0.2, 0.4, 0.6, 0.8]
+```
+
+The four features are encoded into four qubits using PennyLane's `AngleEmbedding`.
+
+Each continuous input feature is used as a rotation angle applied to a corresponding qubit.
+
+Angle Encoding was selected because it provides a simple and direct method for encoding normalized continuous features into a quantum circuit.
+
+## 5. Variational Quantum Circuit
+
+**File:** `qml/vqc.py`
+
+The VQC contains:
+
+- 4 qubits
+- Angle Encoding
+- Trainable variational layers
+- Quantum entanglement
+- Pauli-Z expectation value measurements
+
+The circuit uses:
+
+```python
+qml.AngleEmbedding(...)
+```
+
+for input encoding and:
+
+```python
+qml.StronglyEntanglingLayers(...)
+```
+
+for the trainable variational structure.
+
+The circuit returns one Pauli-Z expectation value for each qubit.
+
+Therefore:
+
+```text
+Input dimension: 4
+Output dimension: 4
+```
+
+Run:
+
+```bash
+python qml/vqc.py
+```
+
+## 6. Circuit Depth Experiment
+
+The VQC was tested using three different circuit depths:
+
+```text
+Depth 1
+Depth 2
+Depth 3
+```
+
+The same input feature vector was used for all experiments.
+
+### Depth 1
+
+```text
+Circuit output:
+[0.2248, 0.4616, 0.4308, 0.2166]
+
+Output dimension: 4
+```
+
+### Depth 2
+
+```text
+Circuit output:
+[0.3133, 0.0385, 0.1588, 0.1413]
+
+Output dimension: 4
+```
+
+### Depth 3
+
+```text
+Circuit output:
+[-0.2978, -0.2070, 0.1837, 0.0465]
+
+Output dimension: 4
+```
+
+### Result
+
+All three circuit depths executed successfully.
+
+The output values changed as the circuit depth changed, while the output dimension remained equal to 4.
+
+This demonstrates that circuit depth affects the quantum transformation applied to the input features.
+
+## 7. Ansatz Comparison
+
+**File:** `qml/ansatz_comparison.py`
+
+Two variational quantum circuit structures were compared:
+
+1. `StronglyEntanglingLayers`
+2. `BasicEntanglerLayers`
+
+Both circuits used:
+
+- The same input vector
+- 4 qubits
+- 2 variational layers
+- Angle Encoding
+- Pauli-Z expectation value measurements
+
+Run:
+
+```bash
+python qml/ansatz_comparison.py
+```
+
+### StronglyEntanglingLayers Result
+
+```text
+Output:
+[-0.4854, 0.2018, -0.0903, 0.1353]
+
+Output dimension: 4
+```
+
+### BasicEntanglerLayers Result
+
+```text
+Output:
+[0.3141, -0.0958, -0.1271, -0.2111]
+
+Output dimension: 4
+```
+
+### Result
+
+Both ansatz designs executed successfully and produced four-dimensional outputs.
+
+The output values were different, demonstrating that different circuit structures produce different quantum transformations.
+
+This experiment does not determine which ansatz is better because no supervised training metric such as classification accuracy or loss was evaluated.
+
+## 8. Unit Testing
+
+**File:** `qml/test_vqc.py`
+
+A unit test was implemented using `pytest` to verify expected input and output dimensions.
+
+The test checks:
+
+- Input dimension = 4
+- Output dimension = 4
+
+Run:
+
+```bash
+pytest qml/test_vqc.py -v
+```
+
+Test result:
+
+```text
+qml/test_vqc.py::test_input_output_dimensions PASSED
+```
+
+The unit test completed successfully.
+
+## 9. Example Experiment
+
+The example experiment processes the sample Avatar-related feature vector:
+
+```text
+[0.2, 0.4, 0.6, 0.8]
+```
+
+representing:
+
+```text
+[x, y, z, velocity]
+```
+
+The features are:
+
+1. Encoded into four qubits using Angle Encoding.
+2. Processed by trainable variational layers.
+3. Measured using Pauli-Z expectation values.
+4. Returned as a four-dimensional quantum feature representation.
+
+This experiment demonstrates that Avatar-related numerical features can be mapped into and processed by a VQC.
+
+## 10. Definition of Done
+
+| Requirement | Status |
+|---|---|
+| At least one VQC implemented | Passed |
+| Input encoding strategy documented | Passed |
+| Circuit executes on simulator | Passed |
+| Unit tests verify input/output dimensions | Passed |
+| Example experiment included | Passed |
+| Different circuit depths tested | Passed |
+| Different ansatz designs tested | Passed |
+
+## 11. Limitations
+
+- The current experiment uses synthetic sample features.
+- No real EEG data is used.
+- The VQC is not trained for a prediction or classification task.
+- The ansatz comparison only compares circuit outputs.
+- No accuracy, loss, or convergence metric is evaluated.
+- The experiments currently use a local simulator rather than physical quantum hardware.
+
+## 12. Future Work
+
+Future improvements may include:
+
+- Processing real Avatar EEG or telemetry features.
+- Adding supervised training objectives.
+- Comparing model accuracy across different ansatz designs.
+- Evaluating deeper quantum circuits.
+- Integrating VQC outputs with PyTorch neural networks.
+- Testing noise robustness.
+- Running experiments on physical quantum hardware.
+
+## 13. References
+
+- [PennyLane Variational Classifier Tutorial](https://pennylane.ai/demos/tutorial_variational_classifier)
+- [PennyLane Templates](https://docs.pennylane.ai/en/stable/introduction/templates.html)
+- [Qiskit Machine Learning](https://qiskit-community.github.io/qiskit-machine-learning/)
